@@ -14,9 +14,9 @@ typedef struct {
 #endif
 } NetHandle;
 
-int  NetInit(void);
+int NetInit(void);
 void NetShutdown(void);
-int  NetStart(const Config *C, NetHandle *H);
+int NetStart(const Config *C, NetHandle *H);
 void NetStop(NetHandle *H);
 void NetDispatch(NetHandle *H, SessionPool *P, const Config *C);
 

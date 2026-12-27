@@ -5,11 +5,11 @@
 #include <time.h>
 
 #ifdef _WIN32
-    #include <windows.h>
-    #define SleepMs(ms) Sleep(ms)
+#include <windows.h>
+#define SleepMs(ms) Sleep(ms)
 #else
-    #include <unistd.h>
-    #define SleepMs(ms) usleep((ms) * 1000)
+#include <unistd.h>
+#define SleepMs(ms) usleep((ms) * 1000)
 #endif
 
 #include "../include/Config.h"
@@ -17,15 +17,14 @@
 #include "../include/Beacon.h"
 #include "../include/Exec.h"
 
-static int Jitter(int Base, int Pct)
-{
+static int Jitter(int Base, int Pct) {
     int D = (Base * Pct) / 100;
-    if (D == 0) return Base;
+    if (D == 0)
+        return Base;
     return (Base - D) + (rand() % (2 * D + 1));
 }
 
-int main(int Argc, char *Argv[])
-{
+int main(int Argc, char *Argv[]) {
     srand((unsigned)time(NULL));
 
     AgentConfig C;
@@ -35,7 +34,7 @@ int main(int Argc, char *Argv[])
     char Uuid[UuidLen];
     IdentityGenerate(Uuid);
 
-    char Msg[BufSize]  = "Standby";
+    char Msg[BufSize] = "Standby";
     char Resp[BufSize] = {0};
 
     while (1) {
@@ -47,7 +46,8 @@ int main(int Argc, char *Argv[])
             continue;
         }
 
-        if (!strcmp(Resp, "kill")) break;
+        if (!strcmp(Resp, "kill"))
+            break;
 
         if (!strcmp(Resp, "SLEEP") || !strlen(Resp))
             strncpy(Msg, "Standby", BufSize - 1);

@@ -5,26 +5,20 @@
 #include <time.h>
 
 #define LogMaxEntries 4096
-#define LogMsgLen     1024
+#define LogMsgLen 1024
 
-typedef enum {
-    LogInfo  = 0,
-    LogWarn  = 1,
-    LogError = 2,
-    LogCmd   = 3,
-    LogOutput = 4
-} LogLevel;
+typedef enum { LogInfo = 0, LogWarn = 1, LogError = 2, LogCmd = 3, LogOutput = 4 } LogLevel;
 
 typedef struct {
-    time_t    Ts;
-    LogLevel  Level;
-    int       SessionId;
-    char      Msg[LogMsgLen];
+    time_t Ts;
+    LogLevel Level;
+    int SessionId;
+    char Msg[LogMsgLen];
 } LogEntry;
 
 typedef struct {
     LogEntry Entries[LogMaxEntries];
-    int      Count;
+    int Count;
 } LogStore;
 
 void LogInit(LogStore *L);

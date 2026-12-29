@@ -2,11 +2,11 @@
 #include <string.h>
 
 #ifdef _WIN32
-    #include <winsock2.h>
-    #define StdinFd _fileno(stdin)
+#include <winsock2.h>
+#define StdinFd _fileno(stdin)
 #else
-    #include <sys/select.h>
-    #define StdinFd STDIN_FILENO
+#include <sys/select.h>
+#define StdinFd STDIN_FILENO
 #endif
 
 #include "../include/Banner.h"
@@ -16,8 +16,7 @@
 #include "../include/Network.h"
 #include "../include/Session.h"
 
-int main(int Argc, char *Argv[])
-{
+int main(int Argc, char *Argv[]) {
     if (Argc < 2) {
         fprintf(stderr, "Usage: %s -s <host> -p <port> -m <mode> [options]\n", Argv[0]);
         fprintf(stderr, "  -m  tcp | http | https | tls | mtls\n");
@@ -27,12 +26,19 @@ int main(int Argc, char *Argv[])
 
     Config C;
     ConfigDefaults(&C);
-    if (!ConfigParse(Argc, Argv, &C)) return 1;
+    if (!ConfigParse(Argc, Argv, &C))
+        return 1;
 
-    if (!NetInit()) { fprintf(stderr, "[error] Network init failed.\n"); return 1; }
+    if (!NetInit()) {
+        fprintf(stderr, "[error] Network init failed.\n");
+        return 1;
+    }
 
     NetHandle H;
-    if (!NetStart(&C, &H)) { NetShutdown(); return 1; }
+    if (!NetStart(&C, &H)) {
+        NetShutdown();
+        return 1;
+    }
 
     LogStore L;
     LogInit(&L);
@@ -42,8 +48,7 @@ int main(int Argc, char *Argv[])
     SessionPool Pool;
     PoolInit(&Pool, &L);
 
-    Msg(&L, LogInfo, "Listener started on %s:%d [%s]",
-        C.BindAddr, C.Port, ConfigModeName(C.Mode));
+    Msg(&L, LogInfo, "Listener started on %s:%d [%s]", C.BindAddr, C.Port, ConfigModeName(C.Mode));
 
     printf("server ~$ ");
     fflush(stdout);
@@ -61,15 +66,18 @@ int main(int Argc, char *Argv[])
 #endif
 
         struct timeval Tv = {.tv_sec = 0, .tv_usec = 100000};
-        if (select(MaxFd + 1, &Fds, NULL, NULL, &Tv) < 0) continue;
+        if (select(MaxFd + 1, &Fds, NULL, NULL, &Tv) < 0)
+            continue;
 
         if (FD_ISSET(H.Listener, &Fds))
             NetDispatch(&H, &Pool, &C);
 
         if (FD_ISSET(StdinFd, &Fds)) {
             char Line[BufSize] = {0};
-            if (!ConsoleRead(Line, sizeof(Line))) continue;
-            if (!ConsoleExec(Line, &Pool, &C, &L)) break;
+            if (!ConsoleRead(Line, sizeof(Line)))
+                continue;
+            if (!ConsoleExec(Line, &Pool, &C, &L))
+                break;
         }
     }
 

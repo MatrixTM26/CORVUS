@@ -8,49 +8,52 @@ typedef int TlsDummyType;
 #include <string.h>
 
 #ifndef _WIN32
-    #include <netinet/in.h>
+#include <netinet/in.h>
 #endif
 
-SSL_CTX *TlsCreateCtx(const Config *C)
-{
+SSL_CTX *TlsCreateCtx(const Config *C) {
     SSL_CTX *Ctx = SSL_CTX_new(TLS_server_method());
-    if (!Ctx) { ERR_print_errors_fp(stderr); return NULL; }
+    if (!Ctx) {
+        ERR_print_errors_fp(stderr);
+        return NULL;
+    }
 
     SSL_CTX_set_min_proto_version(Ctx, TLS1_2_VERSION);
-    SSL_CTX_set_cipher_list(Ctx,
-        "ECDHE-ECDSA-AES256-GCM-SHA384:"
-        "ECDHE-RSA-AES256-GCM-SHA384:"
-        "ECDHE-ECDSA-CHACHA20-POLY1305:"
-        "ECDHE-RSA-CHACHA20-POLY1305");
+    SSL_CTX_set_cipher_list(Ctx, "ECDHE-ECDSA-AES256-GCM-SHA384:"
+                                 "ECDHE-RSA-AES256-GCM-SHA384:"
+                                 "ECDHE-ECDSA-CHACHA20-POLY1305:"
+                                 "ECDHE-RSA-CHACHA20-POLY1305");
 
-    if (SSL_CTX_use_certificate_file(Ctx, C->CertFile, SSL_FILETYPE_PEM) <= 0 ||
-        SSL_CTX_use_PrivateKey_file(Ctx, C->KeyFile,   SSL_FILETYPE_PEM) <= 0) {
-        ERR_print_errors_fp(stderr); SSL_CTX_free(Ctx); return NULL;
+    if (SSL_CTX_use_certificate_file(Ctx, C->CertFile, SSL_FILETYPE_PEM) <= 0 || SSL_CTX_use_PrivateKey_file(Ctx, C->KeyFile, SSL_FILETYPE_PEM) <= 0) {
+        ERR_print_errors_fp(stderr);
+        SSL_CTX_free(Ctx);
+        return NULL;
     }
 
     if (C->Mode == ModeMtls) {
-        SSL_CTX_set_verify(Ctx,
-            SSL_VERIFY_PEER | SSL_VERIFY_FAIL_IF_NO_PEER_CERT, NULL);
+        SSL_CTX_set_verify(Ctx, SSL_VERIFY_PEER | SSL_VERIFY_FAIL_IF_NO_PEER_CERT, NULL);
         if (!SSL_CTX_load_verify_locations(Ctx, C->CaFile, NULL)) {
-            ERR_print_errors_fp(stderr); SSL_CTX_free(Ctx); return NULL;
+            ERR_print_errors_fp(stderr);
+            SSL_CTX_free(Ctx);
+            return NULL;
         }
     }
     return Ctx;
 }
 
-static void TlsDispatch(SSL *Ssl, SessionPool *P, const char *PeerIp,
-                        int IsHttp, const Config *C)
-{
+static void TlsDispatch(SSL *Ssl, SessionPool *P, const char *PeerIp, int IsHttp, const Config *C) {
     char Raw[BufSize] = {0};
     int N = SSL_read(Ssl, Raw, BufSize - 1);
-    if (N <= 0) return;
+    if (N <= 0)
+        return;
 
     const char *FrameData = Raw;
     int FrameLen = N;
 
     if (IsHttp) {
         char *Body = strstr(Raw, "\r\n\r\n");
-        if (!Body) return;
+        if (!Body)
+            return;
 
         const char *UaHdr = strstr(Raw, "User-Agent: ");
         if (UaHdr) {
@@ -61,7 +64,8 @@ static void TlsDispatch(SSL *Ssl, SessionPool *P, const char *PeerIp,
                 memcpy(Ua, UaHdr + 12, (size_t)UaLen);
                 Ua[UaLen] = '\0';
             }
-            if (strcmp(Ua, C->UserAgent) != 0) return;
+            if (strcmp(Ua, C->UserAgent) != 0)
+                return;
         }
 
         Body += 4;
@@ -69,17 +73,21 @@ static void TlsDispatch(SSL *Ssl, SessionPool *P, const char *PeerIp,
         FrameData = Body;
     }
 
-    if (FrameLen <= 0) return;
+    if (FrameLen <= 0)
+        return;
 
     char Uuid[UuidLen], Payload[BufSize];
     int PayloadLen;
-    if (!FrameParse(FrameData, FrameLen, Uuid, Payload, &PayloadLen)) return;
+    if (!FrameParse(FrameData, FrameLen, Uuid, Payload, &PayloadLen))
+        return;
 
-    int PrevCount   = P->Count;
+    int PrevCount = P->Count;
     AgentSession *S = PoolRegister(P, Uuid, PeerIp);
-    if (!S) return;
+    if (!S)
+        return;
 
-    if (P->Count > PrevCount) PoolNotifyConnect(P, S);
+    if (P->Count > PrevCount)
+        PoolNotifyConnect(P, S);
 
     if (strcmp(Payload, "Standby") != 0) {
         memset(S->LastOutput, 0, BufSize);
@@ -109,26 +117,25 @@ static void TlsDispatch(SSL *Ssl, SessionPool *P, const char *PeerIp,
                             "Content-Type: application/octet-stream\r\n"
                             "Content-Length: %d\r\n"
                             "Connection: close\r\n"
-                            "\r\n", RespLen);
+                            "\r\n",
+                            RespLen);
         SSL_write(Ssl, Header, HLen);
     }
     SSL_write(Ssl, Resp, RespLen);
 }
 
-static void TlsAccept(NetSock Listener, SessionPool *P, const Config *C,
-                      SSL_CTX *Ctx, int IsHttp)
-{
+static void TlsAccept(NetSock Listener, SessionPool *P, const Config *C, SSL_CTX *Ctx, int IsHttp) {
     struct sockaddr_in Peer;
     socklen_t PeerLen = sizeof(Peer);
     NetSock Conn = accept(Listener, (struct sockaddr *)&Peer, &PeerLen);
-    if (Conn == NetInvalid) return;
+    if (Conn == NetInvalid)
+        return;
 
     SSL *Ssl = SSL_new(Ctx);
     SSL_set_fd(Ssl, (int)Conn);
 
     if (SSL_accept(Ssl) <= 0) {
-        fprintf(stderr, "[!] TLS handshake failed from %s — ",
-                inet_ntoa(Peer.sin_addr));
+        fprintf(stderr, "[!] TLS handshake failed from %s — ", inet_ntoa(Peer.sin_addr));
         ERR_print_errors_fp(stderr);
     } else {
         TlsDispatch(Ssl, P, inet_ntoa(Peer.sin_addr), IsHttp, C);
@@ -139,13 +146,11 @@ static void TlsAccept(NetSock Listener, SessionPool *P, const Config *C,
     NetClose(Conn);
 }
 
-void TlsHandleBeacon(NetSock Listener, SessionPool *P, const Config *C, SSL_CTX *Ctx)
-{
+void TlsHandleBeacon(NetSock Listener, SessionPool *P, const Config *C, SSL_CTX *Ctx) {
     TlsAccept(Listener, P, C, Ctx, 0);
 }
 
-void HttpsHandleBeacon(NetSock Listener, SessionPool *P, const Config *C, SSL_CTX *Ctx)
-{
+void HttpsHandleBeacon(NetSock Listener, SessionPool *P, const Config *C, SSL_CTX *Ctx) {
     TlsAccept(Listener, P, C, Ctx, 1);
 }
 

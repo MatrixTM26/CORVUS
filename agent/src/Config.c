@@ -12,10 +12,10 @@ void AgentConfigDefaults(AgentConfig *C) {
     strncpy(C->Host, "127.0.0.1", AddrSize - 1);
     strncpy(C->HttpPath, "/update", MaxPathLen - 1);
     strncpy(C->UserAgent,
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/124.0.0.0 Safari/537.36",
-            MaxUaLen - 1);
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36",
+        MaxUaLen - 1);
     strncpy(C->CertFile, "certs/agent-1/agent.crt", MaxPathLen - 1);
     strncpy(C->KeyFile, "certs/agent-1/agent.key", MaxPathLen - 1);
     strncpy(C->CaFile, "certs/agent-1/ca.crt", MaxPathLen - 1);

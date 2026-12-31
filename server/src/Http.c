@@ -55,12 +55,12 @@ static int ParseHttpRequest(const char *Raw, int RawLen, char *Method, char *Pat
 static void HttpSendResponse(NetSock Conn, const char *Body, int BodyLen) {
     char Header[512];
     int HLen = snprintf(Header, sizeof(Header),
-                        "HTTP/1.1 200 OK\r\n"
-                        "Content-Type: application/octet-stream\r\n"
-                        "Content-Length: %d\r\n"
-                        "Connection: close\r\n"
-                        "\r\n",
-                        BodyLen);
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: application/octet-stream\r\n"
+        "Content-Length: %d\r\n"
+        "Connection: close\r\n"
+        "\r\n",
+        BodyLen);
     send(Conn, Header, HLen, 0);
     if (BodyLen > 0)
         send(Conn, Body, BodyLen, 0);

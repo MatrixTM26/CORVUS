@@ -103,14 +103,14 @@ static int BeaconHttp(const AgentConfig *C, const char *Uuid, const char *Payloa
 
     char Req[BufSize];
     int RLen = snprintf(Req, BufSize,
-                        "POST %s HTTP/1.1\r\n"
-                        "Host: %s:%d\r\n"
-                        "User-Agent: %s\r\n"
-                        "Content-Type: application/octet-stream\r\n"
-                        "Content-Length: %d\r\n"
-                        "Connection: close\r\n"
-                        "\r\n",
-                        C->HttpPath, C->Host, C->Port, C->UserAgent, (int)FLen);
+        "POST %s HTTP/1.1\r\n"
+        "Host: %s:%d\r\n"
+        "User-Agent: %s\r\n"
+        "Content-Type: application/octet-stream\r\n"
+        "Content-Length: %d\r\n"
+        "Connection: close\r\n"
+        "\r\n",
+        C->HttpPath, C->Host, C->Port, C->UserAgent, (int)FLen);
     send(S, Req, RLen, 0);
     send(S, Frame, (int)FLen, 0);
 
@@ -191,14 +191,14 @@ static int BeaconTls(const AgentConfig *C, const char *Uuid, const char *Payload
     if (IsHttp) {
         char Req[BufSize];
         int RLen = snprintf(Req, BufSize,
-                            "POST %s HTTP/1.1\r\n"
-                            "Host: %s:%d\r\n"
-                            "User-Agent: %s\r\n"
-                            "Content-Type: application/octet-stream\r\n"
-                            "Content-Length: %d\r\n"
-                            "Connection: close\r\n"
-                            "\r\n",
-                            C->HttpPath, C->Host, C->Port, C->UserAgent, (int)FLen);
+            "POST %s HTTP/1.1\r\n"
+            "Host: %s:%d\r\n"
+            "User-Agent: %s\r\n"
+            "Content-Type: application/octet-stream\r\n"
+            "Content-Length: %d\r\n"
+            "Connection: close\r\n"
+            "\r\n",
+            C->HttpPath, C->Host, C->Port, C->UserAgent, (int)FLen);
         SSL_write(Ssl, Req, RLen);
         SSL_write(Ssl, Frame, (int)FLen);
         char Raw[BufSize] = {0};
@@ -226,7 +226,7 @@ static int BeaconTls(const AgentConfig *C, const char *Uuid, const char *Payload
         }
     }
 
-Done:
+    Done:
     SSL_shutdown(Ssl);
     SSL_free(Ssl);
     SockClose((NetSock)Fd);

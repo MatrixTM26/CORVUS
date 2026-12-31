@@ -114,25 +114,19 @@ int ConsoleExec(const char *Line, SessionPool *P, const Config *C, LogStore *L) 
 
     if (!strcmp(Line, "help")) {
         ConsolePrintHelp();
-
     } else if (!strcmp(Line, "clear")) {
         ClearScreen();
-
     } else if (!strcmp(Line, "exit") || !strcmp(Line, "quit")) {
         Msg(L, LogInfo, "Server shutting down");
         return 0;
-
     } else if (!strcmp(Line, "sessions") || !strcmp(Line, "session")) {
         PoolList(P);
-
     } else if (!strcmp(Line, "logs")) {
         LogPrint(L);
-
     } else if (!strcmp(Line, "info")) {
         printf("\n");
         ConfigPrint(C);
         printf("\n");
-
     } else if (!strncmp(Line, "use ", 4)) {
         int Id = atoi(SkipSpaces(Line + 4));
         if (Id > 0)
@@ -140,7 +134,6 @@ int ConsoleExec(const char *Line, SessionPool *P, const Config *C, LogStore *L) 
         else
             Msg(L, LogError, "Usage: use <id>");
         return 1;
-
     } else if (!strncmp(Line, "interact ", 9)) {
         int Id = atoi(SkipSpaces(Line + 9));
         if (Id > 0)
@@ -148,7 +141,6 @@ int ConsoleExec(const char *Line, SessionPool *P, const Config *C, LogStore *L) 
         else
             Msg(L, LogError, "Usage: interact <id>");
         return 1;
-
     } else if (!strncmp(Line, "exec ", 5)) {
         const char *After = SkipSpaces(Line + 5);
         const char *Cmd = SkipSpaces(SkipToken(After));
@@ -164,7 +156,6 @@ int ConsoleExec(const char *Line, SessionPool *P, const Config *C, LogStore *L) 
                 PoolExec(P, Id, Cmd);
         }
         return 1;
-
     } else if (!strncmp(Line, "execall ", 8)) {
         const char *After = SkipSpaces(Line + 8);
         const char *CmdStart = SkipSpaces(SkipToken(After));
@@ -182,7 +173,6 @@ int ConsoleExec(const char *Line, SessionPool *P, const Config *C, LogStore *L) 
             }
         }
         return 1;
-
     } else if (!strncmp(Line, "export ", 7)) {
         const char *After = SkipSpaces(Line + 7);
         const char *Target = After;
@@ -205,13 +195,11 @@ int ConsoleExec(const char *Line, SessionPool *P, const Config *C, LogStore *L) 
             }
         }
         return 1;
-
     } else if (!strcmp(Line, "kill all")) {
         for (int I = 0; I < P->Count; I++)
             if (P->Slots[I].State == StateActive)
-                PoolKill(P, P->Slots[I].Id);
+            PoolKill(P, P->Slots[I].Id);
         return 1;
-
     } else if (!strncmp(Line, "kill ", 5)) {
         int Id = atoi(SkipSpaces(Line + 5));
         if (Id > 0)
@@ -219,7 +207,6 @@ int ConsoleExec(const char *Line, SessionPool *P, const Config *C, LogStore *L) 
         else
             Msg(L, LogError, "Usage: kill <id>");
         return 1;
-
     } else if (strlen(Line) > 0) {
         Msg(L, LogError, "Unknown command — type 'help'");
     }

@@ -74,7 +74,7 @@ AgentSession *PoolRegister(SessionPool *P, const char *Uuid, const char *Ip) {
 AgentSession *PoolById(SessionPool *P, int Id) {
     for (int I = 0; I < P->Count; I++)
         if (P->Slots[I].Id == Id && P->Slots[I].State == StateActive)
-            return &P->Slots[I];
+        return &P->Slots[I];
     return NULL;
 }
 

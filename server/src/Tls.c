@@ -20,9 +20,9 @@ SSL_CTX *TlsCreateCtx(const Config *C) {
 
     SSL_CTX_set_min_proto_version(Ctx, TLS1_2_VERSION);
     SSL_CTX_set_cipher_list(Ctx, "ECDHE-ECDSA-AES256-GCM-SHA384:"
-                                 "ECDHE-RSA-AES256-GCM-SHA384:"
-                                 "ECDHE-ECDSA-CHACHA20-POLY1305:"
-                                 "ECDHE-RSA-CHACHA20-POLY1305");
+        "ECDHE-RSA-AES256-GCM-SHA384:"
+        "ECDHE-ECDSA-CHACHA20-POLY1305:"
+        "ECDHE-RSA-CHACHA20-POLY1305");
 
     if (SSL_CTX_use_certificate_file(Ctx, C->CertFile, SSL_FILETYPE_PEM) <= 0 || SSL_CTX_use_PrivateKey_file(Ctx, C->KeyFile, SSL_FILETYPE_PEM) <= 0) {
         ERR_print_errors_fp(stderr);
@@ -113,12 +113,12 @@ static void TlsDispatch(SSL *Ssl, SessionPool *P, const char *PeerIp, int IsHttp
     if (IsHttp) {
         char Header[256];
         int HLen = snprintf(Header, sizeof(Header),
-                            "HTTP/1.1 200 OK\r\n"
-                            "Content-Type: application/octet-stream\r\n"
-                            "Content-Length: %d\r\n"
-                            "Connection: close\r\n"
-                            "\r\n",
-                            RespLen);
+            "HTTP/1.1 200 OK\r\n"
+            "Content-Type: application/octet-stream\r\n"
+            "Content-Length: %d\r\n"
+            "Connection: close\r\n"
+            "\r\n",
+            RespLen);
         SSL_write(Ssl, Header, HLen);
     }
     SSL_write(Ssl, Resp, RespLen);

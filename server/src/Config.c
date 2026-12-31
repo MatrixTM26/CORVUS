@@ -11,10 +11,10 @@ void ConfigDefaults(Config *C) {
     C->JitterPct = 15;
     strncpy(C->BindAddr, "0.0.0.0", AddrSize - 1);
     strncpy(C->UserAgent,
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/124.0.0.0 Safari/537.36",
-            MaxUaLen - 1);
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/124.0.0.0 Safari/537.36",
+        MaxUaLen - 1);
     strncpy(C->HttpPath, "/update", MaxPathLen - 1);
     strncpy(C->CertFile, "certs/server/server.crt", MaxPathLen - 1);
     strncpy(C->KeyFile, "certs/server/server.key", MaxPathLen - 1);
